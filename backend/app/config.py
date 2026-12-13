@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     num_ctx: int = 4096  # how much text (in tokens) the model can read at once
 
 
+    # Live demo (leave empty to use Ollama)
+    groq_api_key: str = ""
+    groq_model: str = "openai/gpt-oss-20b"
+    demo_mode: bool = False
+
+
     # Login wristbands (JWT tokens)
     jwt_secret: str = "change-me"
     jwt_expire_minutes: int = 60 * 24 * 7

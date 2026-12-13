@@ -94,6 +94,11 @@ class OllamaWriter(Writer):
 
 def embed_texts(texts: list[str]) -> list[list[float]]:
     """Turn each text into its "meaning numbers" (one list of numbers per text)."""
+    if settings.groq_api_key:  # hosted mode
+        from app.services.llm.hosted import local_embed
+
+        return local_embed(texts)
+
     vectors = []
     for text in texts:
         try:

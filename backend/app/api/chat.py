@@ -22,7 +22,8 @@ from app.core.rate_limit import limiter
 from app.core.schemas import AskIn, AskOut, ConversationOut, FeedbackIn, MessageOut, SourceOut
 from app.repositories import conversations as chat_repo
 from app.repositories import documents as doc_repo
-from app.services.llm.ollama import OllamaError, OllamaWriter
+from app.services.llm.hosted import get_writer
+from app.services.llm.ollama import OllamaError
 from app.services.rag import REFUSAL, answer_question, build_prompt, finalize_answer
 from app.services.retriever import find_chunks
 
@@ -127,7 +128,7 @@ def ask_stream(request: Request, body: AskIn, user: User = Depends(get_current_u
 
         if chunks:
             try:
-                for kind, value in OllamaWriter().stream(prompt):
+                for kind, value in get_writer().stream(prompt):
                     if kind == "token":
                         pieces.append(value)
                         yield _line({"type": "token", "text": value})

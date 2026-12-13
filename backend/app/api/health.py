@@ -22,9 +22,12 @@ def _has_model(installed: list[str], wanted: str) -> bool:
 def health():
     """Check the database and Ollama (and whether the two AI models we need are installed)."""
     installed: list[str] = []
+    hosted = bool(settings.groq_api_key)
     try:
-        reply = httpx.get(f"{settings.ollama_url}/api/tags", timeout=3)
-        if reply.status_code == 200:
+        reply = None if hosted else httpx.get(f"{settings.ollama_url}/api/tags", timeout=3)
+        if hosted:
+            ollama = "hosted"
+        elif reply.status_code == 200:
             ollama = "connected"
             installed = [m.get("name", "") for m in reply.json().get("models", [])]
         else:
@@ -50,8 +53,8 @@ def health():
         database=database,
         tables=tables,
         ollama=ollama,
-        chat_model=settings.model_name,
-        chat_model_ready=_has_model(installed, settings.model_name),
-        embed_model=settings.embed_model,
-        embed_model_ready=_has_model(installed, settings.embed_model),
+        chat_model=settings.groq_model if hosted else settings.model_name,
+        chat_model_ready=hosted or _has_model(installed, settings.model_name),
+        embed_model="all-MiniLM-L6-v2" if hosted else settings.embed_model,
+        embed_model_ready=hosted or _has_model(installed, settings.embed_model),
     )

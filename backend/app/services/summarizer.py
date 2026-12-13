@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.models import Chunk, Document
 from app.repositories import chunks as chunk_repo
-from app.services.llm.ollama import OllamaWriter
+from app.services.llm.hosted import get_writer
 
 INSTRUCTIONS = {
     "short": "Write a summary in 3 to 4 plain sentences.",
@@ -41,4 +41,4 @@ def summarize(db: Session, doc: Document, kind: str) -> str:
         f"{INSTRUCTIONS.get(kind, INSTRUCTIONS['short'])}\n\n"
         f"Excerpts from '{doc.title or doc.filename}':\n{excerpts}\n\nSummary:"
     )
-    return OllamaWriter().write(prompt)
+    return get_writer().write(prompt)

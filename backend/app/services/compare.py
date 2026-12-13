@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.core.models import Document
-from app.services.llm.ollama import OllamaWriter
+from app.services.llm.hosted import get_writer
 from app.services.retriever import find_chunks
 
 
@@ -26,4 +26,4 @@ def compare_papers(db: Session, user_id: UUID, docs: list[Document], question: s
         + "\n\n".join(blocks)
         + f"\n\nQuestion: {question}\nComparison:"
     )
-    return OllamaWriter().write(prompt) or "The writer did not return a comparison."
+    return get_writer().write(prompt) or "The writer did not return a comparison."

@@ -8,7 +8,7 @@
 
 from app.core.models import Chunk
 from app.services.citations import keep_real_citations, number_chunks
-from app.services.llm.ollama import OllamaWriter
+from app.services.llm.hosted import get_writer
 
 REFUSAL = "I can't find that in the paper."
 
@@ -52,7 +52,7 @@ def answer_question(
     if not chunks: 
         return REFUSAL, [], True
     prompt, sources = build_prompt(question, chunks, history)
-    result = OllamaWriter().generate(prompt)
+    result = get_writer().generate(prompt)
     if usage is not None:
         usage.update(prompt_tokens=result.prompt_tokens, completion_tokens=result.completion_tokens)
     return finalize_answer(result.text, sources)
