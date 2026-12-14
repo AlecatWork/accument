@@ -11,6 +11,23 @@
 - The first load can take about a minute, because the free server goes to sleep when nobody is using it.
 - Please don't upload private documents to the live demo. It sends text to Groq to write the answers. Running Accument on your own computer with Ollama (see [Setup](#setup)) keeps everything private.
 
+## Deployment (free hosting)
+
+The live demo is made of four free services working together:
+
+| Part       | Service                           | Job                                          |
+| ---------- | --------------------------------- | -------------------------------------------- |
+| Database   | Neon (Postgres)                   | Stores users, papers, notes and chat history |
+| Backend    | Render (free web service, Docker) | Runs the API                                 |
+| AI answers | Groq                              | Writes answers when running in hosted mode   |
+| Website    | Streamlit Community Cloud         | The page visitors see                        |
+
+**Hosted mode** switches on when `GROQ_API_KEY` is set, and **demo mode** when `DEMO_MODE=true`. In demo mode the backend loads sample papers and rebuilds its search index each time it starts, because the free host wipes its disk on restart.
+
+The backend needs these environment variables: `DATABASE_URL` (it must start with `postgresql+psycopg2://`), `GROQ_API_KEY`, `JWT_SECRET`, `DEMO_MODE`, `CHROMA_PATH` and `UPLOAD_DIR`. Never commit real values. The frontend needs one Streamlit secret, `BACKEND_URL`.
+
+The free backend sleeps after about 15 idle minutes, so the first visit afterward can take about a minute.
+
 **Contents:** [Architecture](#architecture) · [Prerequisites](#prerequisites) · [Setup](#setup) · [Usage guide](#usage-guide) · [API endpoints](#api-endpoints) · [Tech stack](#tech-stack) · [Testing](#testing) · [Design decisions](#design-decisions) · [Limitations and future work](#known-limitations-and-future-improvements) · [Screenshots](#screenshots) · [Troubleshooting](#troubleshooting)
 
 | Page         | What it does                                                                                                                                                                     |
